@@ -74,23 +74,23 @@ private:
 	public:
 		void lock_shared ()
 		{
-			std::thread::id id = std::this_thread::get_id ();
-			if (_count[id] > 0) {
-				++_count[id];
+			unsigned int& count = get_count ();
+			if (count > 0) {
+				++count;
 			} else {
 				std::shared_mutex::lock_shared ();
-				_count[id] = 1;
+				count = 1;
 			}
 		}
 
 		bool try_lock_shared ()
 		{
-			std::thread::id id = std::this_thread::get_id ();
-			if (_count[id] > 0) {
-				++_count[id];
+			unsigned int& count = get_count ();
+			if (count > 0) {
+				++count;
 				return true;
 			} else if (std::shared_mutex::try_lock_shared ()) {
-				_count[id] = 1;
+				count = 1;
 				return true;
 			} else {
 				return false;
@@ -99,17 +99,18 @@ private:
 
 		void unlock_shared ()
 		{
-			std::thread::id id = std::this_thread::get_id ();
-			if (_count[id] > 1) {
-				--_count[id];
+			unsigned int& count = get_count ();
+			if (count > 1) {
+				--count;
 			} else {
-				_count[id] = 0;
+				count = 0;
 				std::shared_mutex::unlock_shared ();
 			}
 		}
 
 	private:
-		std::map<std::thread::id, unsigned int> _count;
+		unsigned int& get_count ();
+		static thread_local std::map<shared_recursive_mutex*, unsigned int> _count;
 	};
 
 	RWLock (const RWLock&)            = delete;

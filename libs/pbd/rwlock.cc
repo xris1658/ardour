@@ -20,6 +20,13 @@
 
 using namespace PBD;
 
+thread_local std::map<RWLock::shared_recursive_mutex*, unsigned int> RWLock::shared_recursive_mutex::_count;
+
+unsigned int& RWLock::shared_recursive_mutex::get_count ()
+{
+	return _count[this];
+}
+
 RWLock::RWLock ()
 {
 }
