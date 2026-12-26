@@ -110,9 +110,7 @@ private:
 #ifdef MINGW_NATIVE_TLS
 # undef _count
 		static thread_local unsigned int _count;
-		inline unsigned int& count_ref () {
-			return _count;
-		}
+		unsigned int& count_ref ();
 #else
 		static thread_local unsigned int _count;
 #endif

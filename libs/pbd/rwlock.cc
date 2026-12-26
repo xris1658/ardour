@@ -22,6 +22,13 @@ using namespace PBD;
 
 thread_local unsigned int PBD::RWLock::shared_recursive_mutex::_count;
 
+#ifdef MINGW_NATIVE_TLS
+unsigned int& RWLock::shared_recursive_mutex::count_ref ()
+{
+	return _count;
+}
+#endif
+
 RWLock::RWLock ()
 {
 }
